@@ -1,7 +1,19 @@
 import { LayoutGrid, List } from "lucide-react";
 import ProductCard from "../products/ProductCard";
 import { products } from "../../data/productData";
+import { useState } from "react";
+
 function ShopProducts() {
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const productsPerPage = 12;
+
+  const startIndex = (currentPage - 1) * productsPerPage;
+  const endIndex = startIndex + productsPerPage;
+
+  const currentProducts = products.slice(startIndex, endIndex);
+  const totalPages = Math.ceil(products.length / productsPerPage);
+
   return (
     <div className="w-full">
       {/* Product Toolbar */}
@@ -55,7 +67,7 @@ function ShopProducts() {
       </div>
       {/* Product Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
-        {products.map((product) => (
+        {currentProducts.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
@@ -64,29 +76,36 @@ function ShopProducts() {
         {/* Previous */}
         <button
           type="button"
+          onClick={() => setCurrentPage((prev) => prev - 1)}
+          disabled={currentPage === 1}
           className="px-3 py-2 rounded-lg border border-border text-sm text-body hover:bg-background-soft"
         >
           Previous
         </button>
 
         {/* Page Numbers */}
-        {[1, 2, 3, 4, 5].map((page) => (
-          <button
-            key={page}
-            type="button"
-            className={`h-9 w-9 rounded-lg text-sm font-medium ${
-              page === 1
-                ? "bg-primary text-white"
-                : "border border-border text-body hover:bg-background-soft"
-            }`}
-          >
-            {page}
-          </button>
-        ))}
+        {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+          (page) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => setCurrentPage(page)}
+              className={`h-9 w-9 rounded-lg text-sm font-medium ${
+                page === 1
+                  ? "bg-primary text-white"
+                  : "border border-border text-body hover:bg-background-soft"
+              }`}
+            >
+              {page}
+            </button>
+          ),
+        )}
 
         {/* Next */}
         <button
           type="button"
+          onClick={() => setCurrentPage((prev) => prev + 1)}
+          disabled={currentPage === totalPages}
           className="px-3 py-2 rounded-lg border border-border text-sm text-body hover:bg-background-soft"
         >
           Next
