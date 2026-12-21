@@ -8,47 +8,40 @@ const productTemplates = [
     name: "Smart Watch Series 8",
     image: smartwatch,
     badge: "BESTSELLER",
-    rating: 4.5,
-    reviews: 128,
-    price: 199,
-    originalPrice: 249,
   },
   {
     name: "Wireless Earbuds Pro",
     image: earbuds,
     badge: "NEW",
-    rating: 4.6,
-    reviews: 210,
-    price: 89,
-    originalPrice: 119,
   },
   {
     name: "Men's Hoodie",
     image: hoodie,
     badge: "SALE",
-    rating: 4.4,
-    reviews: 95,
-    price: 49,
-    originalPrice: 61,
   },
   {
     name: "Casual Sneakers",
     image: sneakers,
     badge: "NEW",
-    rating: 4.5,
-    reviews: 164,
-    price: 69,
-    originalPrice: 89,
   },
 ];
 
+const ratings = [3.8, 4.0, 4.2, 4.3, 4.5, 4.6, 4.8, 4.9];
+
 export const products = Array.from({ length: 120 }, (_, index) => {
-  const template = productTemplates[index % productTemplates.length];
+  const templateIndex =
+    (index * 3 + Math.floor(index / 4)) % productTemplates.length;
+
+  const template = productTemplates[templateIndex];
+
+  const price = 35 + ((index * 37 + 11) % 190);
 
   return {
     ...template,
     id: index + 1,
-    price: template.price + (index % 5) * 2,
-    reviews: template.reviews + index,
+    price,
+    originalPrice: price + 15 + ((index * 13) % 60),
+    rating: ratings[(index * 5 + 2) % ratings.length],
+    reviews: 25 + ((index * 47 + 31) % 450),
   };
 });

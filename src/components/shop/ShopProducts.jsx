@@ -5,14 +5,31 @@ import { useState } from "react";
 
 function ShopProducts() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortBy, setSortBy] = useState("mostPopular");
+  let sortedProducts = [...products];
+  switch (sortBy) {
+    case "priceLowToHigh":
+      sortedProducts.sort((a, b) => a.price - b.price);
+      break;
+    case "priceHighToLow":
+      sortedProducts.sort((a, b) => b.price - a.price);
+      break;
+    case "mostPopular":
+      sortedProducts.sort((a, b) => b.reviews - a.reviews);
+      break;
+    case "topRated":
+      sortedProducts.sort((a, b) => b.rating - a.rating);
+      break;
+    default:
+  }
 
   const productsPerPage = 12;
 
   const startIndex = (currentPage - 1) * productsPerPage;
   const endIndex = startIndex + productsPerPage;
 
-  const currentProducts = products.slice(startIndex, endIndex);
-  const totalPages = Math.ceil(products.length / productsPerPage);
+  const currentProducts = sortedProducts.slice(startIndex, endIndex);
+  const totalPages = Math.ceil(sortedProducts.length / productsPerPage);
 
   return (
     <div className="w-full">
@@ -34,14 +51,17 @@ function ShopProducts() {
 
             <select
               id="sort"
-              defaultValue="popular"
+              defaultValue="mostPopular"
+              onChange={(e) => {
+                setSortBy(e.target.value);
+                setCurrentPage(1);
+              }}
               className="border border-border rounded-lg px-3 py-2 text-sm text-heading outline-none focus:border-primary"
             >
-              <option value="popular">Most Popular</option>
-              <option value="newest">Newest Arrivals</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="rating">Top Rated</option>
+              <option value="mostPopular">Most Popular</option>
+              <option value="priceLowToHigh">Price: Low to High</option>
+              <option value="priceHighToLow">Price: High to Low</option>
+              <option value="topRated">Top Rated</option>
             </select>
           </div>
 
@@ -66,7 +86,10 @@ function ShopProducts() {
         </div>
       </div>
       {/* Product Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div
+        className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 animate-fade-in"
+        key={`${currentPage}-${sortBy}`}
+      >
         {currentProducts.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
@@ -78,7 +101,11 @@ function ShopProducts() {
           type="button"
           onClick={() => setCurrentPage((prev) => prev - 1)}
           disabled={currentPage === 1}
-          className="px-3 py-2 rounded-lg border border-border text-sm text-body hover:bg-background-soft"
+          className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
+            currentPage === 1
+              ? "cursor-not-allowed border-border bg-background-soft text-muted"
+              : "cursor-pointer border-border text-heading hover:bg-background-soft"
+          }`}
         >
           Previous
         </button>
@@ -91,7 +118,7 @@ function ShopProducts() {
               type="button"
               onClick={() => setCurrentPage(page)}
               className={`h-9 w-9 rounded-lg text-sm font-medium ${
-                page === 1
+                page === currentPage
                   ? "bg-primary text-white"
                   : "border border-border text-body hover:bg-background-soft"
               }`}
@@ -106,7 +133,11 @@ function ShopProducts() {
           type="button"
           onClick={() => setCurrentPage((prev) => prev + 1)}
           disabled={currentPage === totalPages}
-          className="px-3 py-2 rounded-lg border border-border text-sm text-body hover:bg-background-soft"
+          className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
+            currentPage === totalPages
+              ? "cursor-not-allowed border-border bg-background-soft text-muted"
+              : "cursor-pointer border-border text-heading hover:bg-background-soft"
+          }`}
         >
           Next
         </button>
